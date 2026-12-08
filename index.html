@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>다항함수 둘러싸인 넓이 통합 계산기 | 아리솔 향 수학 학습실</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              600: '#1D4ED8',
+              800: '#1E3A8A',
+              900: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    #graphCanvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    #graphCanvas:active {
+      cursor: grabbing;
+    }
+    .math-formula {
+      font-family: 'Inter', 'Noto Sans KR', serif;
+      letter-spacing: -0.01em;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-navy-800 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          ∫
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold tracking-wide text-navy-800 bg-navy-50 px-2.5 py-0.5 rounded-full border border-navy-100">
+              아리솔 향 수학 학습실
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+            다항함수 둘러싸인 넓이 통합 계산기 <span class="text-slate-500 font-medium text-sm sm:text-base">(1~3개 함수)</span>
+          </h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnRandomProblem" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-medium transition shadow-sm active:scale-95">
+          <span>🎲</span>
+          <span>랜덤 문제 생성</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5-Mode Navigation Bar -->
+    <div class="border-t border-slate-100 bg-slate-50/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+        <div id="modeTabs" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="tablist">
+          <button type="button" data-mode="xaxis" class="mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center">
+            1. f(x)와 x축
+          </button>
+          <button type="button" data-mode="axes" class="mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center">
+            2. f(x)와 x·y축
+          </button>
+          <button type="button" data-mode="interval" class="mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center">
+            3. 지정 구간 [a, b]
+          </button>
+          <button type="button" data-mode="two" class="mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center">
+            4. 두 함수 사이
+          </button>
+          <button type="button" data-mode="three" class="mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center col-span-2 sm:col-span-1">
+            5. 세 함수 둘러싸인
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Function Inputs, Presets & Quiz (5 cols) -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- Card 1: Presets & Function Inputs -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-navy-50 text-navy-800 inline-flex items-center justify-center text-xs font-bold">1</span>
+              함수 설정 및 대표 예제
+            </h2>
+            <span id="modeDescBadge" class="text-xs font-medium text-slate-500"></span>
+          </div>
+
+          <!-- Presets -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold text-slate-500 mb-2">대표 예제 불러오기</div>
+            <div id="presetButtons" class="flex flex-wrap gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Dynamic Function Cards (f, g, h) -->
+          <div id="functionsContainer" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Mode 2 Sub-option: Left/Right Toggle -->
+          <div id="axesSideToggleContainer" class="hidden mt-4 p-3 bg-blue-50/70 border border-blue-100 rounded-xl">
+            <div class="text-xs font-semibold text-navy-800 mb-2">y축(x=0) 양쪽에 x절편이 있습니다. 영역을 선택하세요:</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnAxesLeft" type="button" class="py-1.5 px-3 rounded-lg text-xs font-semibold border transition"></button>
+              <button id="btnAxesRight" type="button" class="py-1.5 px-3 rounded-lg text-xs font-semibold border transition"></button>
+            </div>
+          </div>
+
+          <!-- Mode 3 Sub-option: Interval [a, b] -->
+          <div id="intervalInputContainer" class="hidden mt-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+            <div class="text-xs font-bold text-slate-700 mb-2">적분 구간 [a, b] 지정</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputA" class="block text-xs font-semibold text-slate-600 mb-1">시작점 a</label>
+                <input id="inputA" type="number" step="0.5" value="-2"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+              <div>
+                <label for="inputB" class="block text-xs font-semibold text-slate-600 mb-1">끝점 b</label>
+                <input id="inputB" type="number" step="0.5" value="2"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Guidance / Warning Message -->
+          <div id="modeGuidance" class="hidden mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm leading-relaxed">
+          </div>
+        </section>
+
+        <!-- Card 2: Self-Check Quiz & Concise Hint -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-navy-50 text-navy-800 inline-flex items-center justify-center text-xs font-bold">2</span>
+              넓이 구하기 & 정답 확인
+            </h2>
+            <span class="text-xs text-slate-400">오차 ±0.01 인정</span>
+          </div>
+
+          <div id="quizInputArea" class="space-y-3">
+            <p class="text-xs text-slate-500">
+              그래프에서 색칠된 영역의 넓이를 계산해 <strong>분수(예: 32/3, 9/2)</strong> 또는 <strong>소수(예: 4.5)</strong>로 입력해 보세요.
+            </p>
+            <div class="flex gap-2">
+              <input id="studentAnswerInput" type="text" placeholder="정답 입력 (예: 9/2 또는 4.5)"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              <button id="btnCheckAnswer" type="button"
+                class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition shrink-0 active:scale-95">
+                정답 확인
+              </button>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="quizFeedback" class="hidden p-3.5 rounded-xl text-sm font-medium"></div>
+
+            <!-- Hint & Reveal Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button id="btnToggleHint" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                <span>💡</span>
+                <span id="btnToggleHintText">간략한 힌트 보기</span>
+              </button>
+              <button id="btnRevealAnswer" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                <span>👁️</span>
+                <span>정답 보기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Concise Hint Box (Toggleable) -->
+          <div id="hintBox" class="hidden mt-4 p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-slate-800 space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Revealed Answer Box -->
+          <div id="answerBox" class="hidden mt-4 p-4 rounded-xl bg-navy-50 border border-navy-100">
+            <div class="text-xs font-semibold text-navy-800 mb-1">정확한 둘러싸인 넓이 (Area)</div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <span id="finalAreaFraction" class="text-2xl font-bold text-navy-900 math-formula"></span>
+              <span id="finalAreaDecimal" class="text-sm font-medium text-slate-600"></span>
+            </div>
+            <div id="mode3SignedSummary" class="hidden mt-2 pt-2 border-t border-navy-100 text-xs text-slate-700">
+              정적분 값 <span class="math-formula font-semibold">∫ f(x)dx</span> =
+              <span id="finalSignedValue" class="font-bold text-navy-800"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Interactive Graph (7 cols) -->
+      <div class="lg:col-span-7 space-y-5">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">그래프 및 둘러싸인 영역 시각화</h2>
+              <p class="text-xs text-slate-500">드래그로 이동, 휠 또는 버튼으로 확대·축소할 수 있습니다.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnZoomIn" type="button" title="확대"
+                class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition">
+                +
+              </button>
+              <button id="btnZoomOut" type="button" title="축소"
+                class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition">
+                −
+              </button>
+              <button id="btnResetView" type="button"
+                class="px-3 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                자동 맞춤
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div id="canvasWrapper" class="relative w-full h-[380px] sm:h-[480px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Legend & Intersections Info -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+            <div id="graphLegend" class="flex flex-wrap items-center gap-3.5">
+              <!-- Populated dynamically -->
+            </div>
+            <div id="intersectionsSummary" class="text-xs font-medium text-slate-500">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-8 border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+    <p>아리솔 향 수학 학습실 · 1차~4차 다항함수 둘러싸인 넓이 통합 계산기 및 퀴즈</p>
+  </footer>
+
+  <!-- Main Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & PRESETS
+      // =========================================================================
+      const FUNC_STYLE = [
+        { name: 'f(x)', short: 'f', color: '#2563EB', bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', dot: 'bg-blue-600' },
+        { name: 'g(x)', short: 'g', color: '#E11D48', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-700', dot: 'bg-rose-600' },
+        { name: 'h(x)', short: 'h', color: '#059669', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', dot: 'bg-emerald-600' },
+      ];
+
+      const MODE_INFO = {
+        xaxis: { count: 1, desc: 'f(x)와 x축 사이' },
+        axes: { count: 1, desc: 'f(x)와 x축·y축 사이' },
+        interval: { count: 1, desc: '구간 [a, b] 정적분 비교' },
+        two: { count: 2, desc: 'f(x)와 g(x) 사이' },
+        three: { count: 3, desc: 'f(x), g(x), h(x) 닫힌 영역' },
+      };
+
+      const PRESETS = {
+        xaxis: [
+          { label: '2차: -x² + 4', funcs: [{ deg: 2, coeffs: [-1, 0, 4] }] },
+          { label: '2차: x² - 3x', funcs: [{ deg: 2, coeffs: [1, -3, 0] }] },
+          { label: '3차: x³ - 4x', funcs: [{ deg: 3, coeffs: [1, 0, -4, 0] }] },
+          { label: '4차: x⁴ - 5x² + 4', funcs: [{ deg: 4, coeffs: [1, 0, -5, 0, 4] }] },
+        ],
+        axes: [
+          { label: '1차: -2x + 4 (삼각형)', funcs: [{ deg: 1, coeffs: [-2, 4] }] },
+          { label: '1차: x + 3', funcs: [{ deg: 1, coeffs: [1, 3] }] },
+          { label: '2차: -x² + 4', funcs: [{ deg: 2, coeffs: [-1, 0, 4] }] },
+          { label: '3차: x³ - 8', funcs: [{ deg: 3, coeffs: [1, 0, 0, -8] }] },
+        ],
+        interval: [
+          { label: '2차: x² - 1, [-2, 2]', funcs: [{ deg: 2, coeffs: [1, 0, -1] }], a: -2, b: 2 },
+          { label: '3차: x³ - 3x, [-2, 2]', funcs: [{ deg: 3, coeffs: [1, 0, -3, 0] }], a: -2, b: 2 },
+          { label: '1차: 2x - 2, [0, 3]', funcs: [{ deg: 1, coeffs: [2, -2] }], a: 0, b: 3 },
+        ],
+        two: [
+          {
+            label: '2차 + 직선',
+            funcs: [
+              { deg: 2, coeffs: [1, 0, -2] },
+              { deg: 1, coeffs: [1, 0] }
+            ]
+          },
+          {
+            label: '두 2차함수',
+            funcs: [
+              { deg: 2, coeffs: [1, 0, -2] },
+              { deg: 2, coeffs: [-1, 0, 2] }
+            ]
+          },
+          {
+            label: '3차 + 직선',
+            funcs: [
+              { deg: 3, coeffs: [1, 0, -3, 0] },
+              { deg: 1, coeffs: [1, 0] }
+            ]
+          },
+          {
+            label: '4차 + 2차',
+            funcs: [
+              { deg: 4, coeffs: [1, 0, -4, 0, 0] },
+              { deg: 2, coeffs: [0, 0, 0] } // overridden below cleanly
+            ]
+          },
+        ],
+        three: [
+          {
+            label: '직선 3개 (삼각형)',
+            funcs: [
+              { deg: 1, coeffs: [1, 2] },
+              { deg: 1, coeffs: [-1, 2] },
+              { deg: 1, coeffs: [0, 0] }
+            ]
+          },
+          {
+            label: '2차함수 + 직선 2개',
+            funcs: [
+              { deg: 2, coeffs: [1, 0, 0] },
+              { deg: 1, coeffs: [2, -1] },
+              { deg: 1, coeffs: [-2, -1] }
+            ]
+          },
+          {
+            label: '두 2차함수 + 직선',
+            funcs: [
+              { deg: 2, coeffs: [1, 0, -2] },
+              { deg: 2, coeffs: [-1, 0, 2] },
+              { deg: 1, coeffs: [1, 0] }
+            ]
+          },
+          {
+            label: '포물선 + 두 수평/사선',
+            funcs: [
+              { deg: 2, coeffs: [-1, 0, 4] },
+              { deg: 1, coeffs: [0, 0] },
+              { deg: 1, coeffs: [1, 2] }
+            ]
+          },
+        ],
+      };
+      // Fix 4th preset of 'two' to a clean 4th + 2nd curve
+      PRESETS.two[3].funcs = [
+        { deg: 4, coeffs: [1, 0, -5, 0, 4] },
+        { deg: 2, coeffs: [-1, 0, 4] }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        mode: 'two', // 'xaxis' | 'axes' | 'interval' | 'two' | 'three'
+        funcs: [
+          { deg: 2, coeffs: [1, 0, -2] },
+          { deg: 1, coeffs: [1, 0] },
+          { deg: 1, coeffs: [-1, 2] },
+        ],
+        axesSide: 'right',
+        intervalA: -2,
+        intervalB: 2,
+        hintOpen: false,
+        answerRevealed: false,
+        calc: null,
+        view: { xMin: -5, xMax: 5, yMin: -4, yMax: 6 },
+        dragging: false,
+        dragStart: { x: 0, y: 0, view: null },
+      };
+
+      // =========================================================================
+      // 3. MATHEMATICAL ENGINE
+      // =========================================================================
+
+      // Convert coeffs [a_d, ..., a_0] to standard 5-element array [c4, c3, c2, c1, c0]
+      function toStd(coeffs) {
+        const std = [0, 0, 0, 0, 0];
+        const offset = 5 - coeffs.length;
+        for (let i = 0; i < coeffs.length; i++) {
+          std[offset + i] = Number.isFinite(coeffs[i]) ? coeffs[i] : 0;
+        }
+        return std;
+      }
+
+      function subStd(stdA, stdB) {
+        return [
+          stdA[0] - stdB[0],
+          stdA[1] - stdB[1],
+          stdA[2] - stdB[2],
+          stdA[3] - stdB[3],
+          stdA[4] - stdB[4],
+        ];
+      }
+
+      function evalPoly(std, x) {
+        return (((std[0] * x + std[1]) * x + std[2]) * x + std[3]) * x + std[4];
+      }
+
+      function evalAntiDeriv(std, x) {
+        const x2 = x * x;
+        const x3 = x2 * x;
+        const x4 = x3 * x;
+        const x5 = x4 * x;
+        return (std[0] / 5) * x5 + (std[1] / 4) * x4 + (std[2] / 3) * x3 + (std[3] / 2) * x2 + std[4] * x;
+      }
+
+      function isZeroPoly(std) {
+        return std.every(c => Math.abs(c) < 1e-10);
+      }
+
+      // High-precision root finder in [-20, 20] using dense scan + bisection (1e-9)
+      function findRootsInRange(std, minX = -20, maxX = 20) {
+        if (isZeroPoly(std)) return [];
+        const roots = [];
+        const steps = 1600; // step size = 0.025
+        const dx = (maxX - minX) / steps;
+
+        let prevX = minX;
+        let prevY = evalPoly(std, prevX);
+        if (Math.abs(prevY) < 1e-9) roots.push(prevX);
+
+        for (let i = 1; i <= steps; i++) {
+          const curX = minX + i * dx;
+          const curY = evalPoly(std, curX);
+
+          if (Math.abs(curY) < 1e-9) {
+            roots.push(curX);
+          } else if (prevY * curY < 0) {
+            // Bisection to 1e-9
+            let lo = prevX, hi = curX;
+            let flo = prevY;
+            for (let iter = 0; iter < 50; iter++) {
+              const mid = 0.5 * (lo + hi);
+              const fmid = evalPoly(std, mid);
+              if (Math.abs(fmid) < 1e-12 || (hi - lo) < 1e-10) {
+                lo = hi = mid;
+                break;
+              }
+              if (flo * fmid <= 0) {
+                hi = mid;
+              } else {
+                lo = mid;
+                flo = fmid;
+              }
+            }
+            roots.push(0.5 * (lo + hi));
+          } else {
+            // Check for tangent (double root) where derivative changes sign near 0
+            if (i >= 2) {
+              const prev2X = minX + (i - 2) * dx;
+              const prev2Y = evalPoly(std, prev2X);
+              if ((prevY - prev2Y) * (curY - prevY) <= 0 && Math.abs(prevY) < 0.05) {
+                // Golden-section search for local extremum of |f(x)|
+                let a = prev2X, b = curX;
+                const phi = 0.61803398875;
+                for (let k = 0; k < 40; k++) {
+                  const m1 = b - phi * (b - a);
+                  const m2 = a + phi * (b - a);
+                  if (Math.abs(evalPoly(std, m1)) < Math.abs(evalPoly(std, m2))) {
+                    b = m2;
+                  } else {
+                    a = m1;
+                  }
+                }
+                const cand = 0.5 * (a + b);
+                if (Math.abs(evalPoly(std, cand)) < 1e-6) {
+                  roots.push(cand);
+                }
+              }
+            }
+          }
+          prevX = curX;
+          prevY = curY;
+        }
+
+        // Clean near-zero & deduplicate
+        roots.sort((a, b) => a - b);
+        const unique = [];
+        for (let r of roots) {
+          if (Math.abs(r) < 1e-7) r = 0;
+          if (unique.length === 0 || Math.abs(r - unique[unique.length - 1]) > 1e-3) {
+            unique.push(r);
+          }
+        }
+        return unique;
+      }
+
+      // Continued fraction rational approximator
+      function toFraction(val, maxDen = 1000, tol = 1e-6) {
+        if (!Number.isFinite(val)) return null;
+        if (Math.abs(val) < tol) return { num: 0, den: 1, text: '0' };
+        const sign = val < 0 ? -1 : 1;
+        const x = Math.abs(val);
+
+        let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+        let b = x;
+        for (let i = 0; i < 20; i++) {
+          const a = Math.floor(b);
+          const h = a * h1 + h2;
+          const k = a * k1 + k2;
+          if (k > maxDen) break;
+          h2 = h1; h1 = h;
+          k2 = k1; k1 = k;
+          if (Math.abs(x - h1 / k1) < tol) {
+            return {
+              num: sign * h1,
+              den: k1,
+              text: k1 === 1 ? `${sign * h1}` : `${sign * h1}/${k1}`
+            };
+          }
+          const frac = b - a;
+          if (frac < 1e-12) break;
+          b = 1 / frac;
+        }
+        return null;
+      }
+
+      function fmtNum(val, decimals = 4) {
+        if (Math.abs(val) < 1e-8) return '0';
+        return String(Number(val.toFixed(decimals)));
+      }
+
+      function fmtValBoth(val) {
+        const frac = toFraction(val);
+        const dec = fmtNum(val, 4);
+        if (frac && frac.den > 1) return { primary: frac.text, secondary: `(≈ ${dec})` };
+        if (frac && frac.den === 1) return { primary: frac.text, secondary: '' };
+        return { primary: dec, secondary: '' };
+      }
+
+      function fmtPoly(std, fnName = 'f(x)') {
+        const powers = ['x⁴', 'x³', 'x²', 'x', ''];
+        const parts = [];
+        for (let i = 0; i < 5; i++) {
+          const c = std[i];
+          if (Math.abs(c) < 1e-9) continue;
+          const isFirst = parts.length === 0;
+          const sign = c < 0 ? (isFirst ? '-' : ' - ') : (isFirst ? '' : ' + ');
+          const absC = Math.abs(c);
+          const p = powers[i];
+          const coeffStr = p === '' ? fmtNum(absC, 3) : (Math.abs(absC - 1) < 1e-9 ? '' : fmtNum(absC, 3));
+          parts.push(`${sign}${coeffStr}${p}`);
+        }
+        if (parts.length === 0) return `${fnName} = 0`;
+        return `${fnName} = ${parts.join('')}`;
+      }
+
+      // =========================================================================
+      // 4. CORE CALCULATION FOR ALL 5 MODES
+      // =========================================================================
+      function computeAll() {
+        const stdF = toStd(state.funcs[0].coeffs);
+        const stdG = toStd(state.funcs[1].coeffs);
+        const stdH = toStd(state.funcs[2].coeffs);
+        const stdZero = [0, 0, 0, 0, 0];
+
+        const activeCount = MODE_INFO[state.mode].count;
+        const stdList = [stdF, stdG, stdH].slice(0, activeCount);
+
+        let valid = false;
+        let guidance = '';
+        let regions = []; // Array of { a, b, upperStd, lowerStd, upperName, lowerName, area, signed, colorType }
+        let intersections = []; // Array of { x, y, label }
+        let totalArea = 0;
+        let signedIntegral = 0;
+        let leftRoot = null;
+        let rightRoot = null;
+
+        if (state.mode === 'xaxis') {
+          const roots = findRootsInRange(stdF);
+          roots.forEach(r => intersections.push({ x: r, y: 0 }));
+          if (roots.length < 2) {
+            guidance = roots.length === 0
+              ? 'f(x)가 x축과 만나지 않아 둘러싸인 영역이 없습니다. 계수를 조정하거나 다른 모드를 선택해 보세요.'
+              : 'f(x)가 x축과 1개의 점에서만 만나므로 닫힌 영역이 없습니다. 1차함수나 접하는 그래프는 [2. f(x)와 x·y축] 모드를 사용해 보세요.';
+          } else {
+            valid = true;
+            for (let i = 0; i < roots.length - 1; i++) {
+              const a = roots[i], b = roots[i + 1];
+              const midVal = evalPoly(stdF, 0.5 * (a + b));
+              const isPos = midVal >= 0;
+              const diff = isPos ? stdF : subStd(stdZero, stdF);
+              const area = Math.abs(evalAntiDeriv(stdF, b) - evalAntiDeriv(stdF, a));
+              regions.push({
+                a, b,
+                upperStd: isPos ? stdF : stdZero,
+                lowerStd: isPos ? stdZero : stdF,
+                upperName: isPos ? 'f(x)' : '0 (x축)',
+                lowerName: isPos ? '0 (x축)' : 'f(x)',
+                area,
+                colorType: isPos ? 'pos' : 'neg',
+              });
+              totalArea += area;
+            }
+          }
+        } else if (state.mode === 'axes') {
+          const roots = findRootsInRange(stdF);
+          roots.forEach(r => intersections.push({ x: r, y: 0 }));
+          intersections.push({ x: 0, y: evalPoly(stdF, 0) });
+
+          const negRoots = roots.filter(r => r < -1e-5);
+          const posRoots = roots.filter(r => r > 1e-5);
+          leftRoot = negRoots.length > 0 ? negRoots[negRoots.length - 1] : null;
+          rightRoot = posRoots.length > 0 ? posRoots[0] : null;
+
+          if (leftRoot === null && rightRoot === null) {
+            guidance = 'y축(x=0) 외에 x축과 만나는 교점이 없어 둘러싸인 영역을 만들 수 없습니다.';
+          } else {
+            valid = true;
+            let a, b;
+            if (leftRoot !== null && rightRoot !== null) {
+              if (state.axesSide === 'left') { a = leftRoot; b = 0; }
+              else { a = 0; b = rightRoot; }
+            } else if (leftRoot !== null) {
+              state.axesSide = 'left'; a = leftRoot; b = 0;
+            } else {
+              state.axesSide = 'right'; a = 0; b = rightRoot;
+            }
+            const midVal = evalPoly(stdF, 0.5 * (a + b));
+            const isPos = midVal >= 0;
+            const area = Math.abs(evalAntiDeriv(stdF, b) - evalAntiDeriv(stdF, a));
+            regions.push({
+              a, b,
+              upperStd: isPos ? stdF : stdZero,
+              lowerStd: isPos ? stdZero : stdF,
+              upperName: isPos ? 'f(x)' : '0 (x축)',
+              lowerName: isPos ? '0 (x축)' : 'f(x)',
+              area,
+              colorType: isPos ? 'pos' : 'neg',
+            });
+            totalArea = area;
+          }
+        } else if (state.mode === 'interval') {
+          const rawA = state.intervalA, rawB = state.intervalB;
+          if (!Number.isFinite(rawA) || !Number.isFinite(rawB) || Math.abs(rawA - rawB) < 1e-8) {
+            guidance = '구간의 시작점 a와 끝점 b를 서로 다른 숫자로 입력해 주세요.';
+          } else {
+            valid = true;
+            const start = Math.min(rawA, rawB);
+            const end = Math.max(rawA, rawB);
+            const roots = findRootsInRange(stdF, start - 1, end + 1);
+            const innerRoots = roots.filter(r => r > start + 1e-5 && r < end - 1e-5);
+            innerRoots.forEach(r => intersections.push({ x: r, y: 0 }));
+
+            const pts = [start, ...innerRoots, end];
+            for (let i = 0; i < pts.length - 1; i++) {
+              const a = pts[i], b = pts[i + 1];
+              const midVal = evalPoly(stdF, 0.5 * (a + b));
+              const isPos = midVal >= 0;
+              const area = Math.abs(evalAntiDeriv(stdF, b) - evalAntiDeriv(stdF, a));
+              regions.push({
+                a, b,
+                upperStd: isPos ? stdF : stdZero,
+                lowerStd: isPos ? stdZero : stdF,
+                upperName: isPos ? 'f(x)' : '0 (x축)',
+                lowerName: isPos ? '0 (x축)' : 'f(x)',
+                area,
+                colorType: isPos ? 'pos' : 'neg',
+              });
+              totalArea += area;
+            }
+            signedIntegral = evalAntiDeriv(stdF, rawB) - evalAntiDeriv(stdF, rawA);
+          }
+        } else if (state.mode === 'two') {
+          const diffFG = subStd(stdF, stdG);
+          if (isZeroPoly(diffFG)) {
+            guidance = '두 함수 f(x)와 g(x)가 완전히 동일합니다. 계수를 다르게 입력해 주세요.';
+          } else {
+            const roots = findRootsInRange(diffFG);
+            roots.forEach(r => intersections.push({ x: r, y: evalPoly(stdF, r) }));
+            if (roots.length < 2) {
+              guidance = '두 함수 f(x)와 g(x)의 교점이 2개 미만이어서 둘러싸인 닫힌 영역이 존재하지 않습니다.';
+            } else {
+              valid = true;
+              for (let i = 0; i < roots.length - 1; i++) {
+                const a = roots[i], b = roots[i + 1];
+                const mid = 0.5 * (a + b);
+                const fAbove = evalPoly(stdF, mid) >= evalPoly(stdG, mid);
+                const area = Math.abs(evalAntiDeriv(diffFG, b) - evalAntiDeriv(diffFG, a));
+                regions.push({
+                  a, b,
+                  upperStd: fAbove ? stdF : stdG,
+                  lowerStd: fAbove ? stdG : stdF,
+                  upperName: fAbove ? 'f(x)' : 'g(x)',
+                  lowerName: fAbove ? 'g(x)' : 'f(x)',
+                  area,
+                  colorType: 'bounded',
+                });
+                totalArea += area;
+              }
+            }
+          }
+        } else if (state.mode === 'three') {
+          // Bounded region detection for 3 functions (f, g, h)
+          const diffFG = subStd(stdF, stdG);
+          const diffGH = subStd(stdG, stdH);
+          const diffHF = subStd(stdH, stdF);
+
+          if (isZeroPoly(diffFG) || isZeroPoly(diffGH) || isZeroPoly(diffHF)) {
+            guidance = '세 함수 중 서로 동일한 함수가 있습니다. 세 함수의 계수를 모두 다르게 설정해 주세요.';
+          } else {
+            const rFG = findRootsInRange(diffFG);
+            const rGH = findRootsInRange(diffGH);
+            const rHF = findRootsInRange(diffHF);
+
+            rFG.forEach(r => intersections.push({ x: r, y: evalPoly(stdF, r) }));
+            rGH.forEach(r => intersections.push({ x: r, y: evalPoly(stdG, r) }));
+            rHF.forEach(r => intersections.push({ x: r, y: evalPoly(stdH, r) }));
+
+            // Deduplicate intersection points for display
+            const uniquePts = [];
+            intersections.sort((p1, p2) => p1.x - p2.x);
+            for (const pt of intersections) {
+              if (!uniquePts.some(u => Math.hypot(u.x - pt.x, u.y - pt.y) < 1e-3)) {
+                uniquePts.push(pt);
+              }
+            }
+            intersections = uniquePts;
+
+            // Collect & sort unique x-coordinates
+            const allX = [...rFG, ...rGH, ...rHF].sort((a, b) => a - b);
+            const xs = [];
+            for (const x of allX) {
+              if (xs.length === 0 || Math.abs(x - xs[xs.length - 1]) > 1e-3) {
+                xs.push(x);
+              }
+            }
+
+            if (xs.length < 2) {
+              guidance = '세 함수의 교점이 충분하지 않아 완전히 둘러싸인 유계 영역이 존재하지 않습니다.';
+            } else {
+              // Build intervals: -1 (left infinite), 0..k-2 (finite), k-1 (right infinite)
+              const k = xs.length;
+              const numFinite = k - 1;
+              const stds = [stdF, stdG, stdH];
+              const names = ['f(x)', 'g(x)', 'h(x)'];
+
+              // Helper to get the 2 strips [bot, mid] and [mid, top] at a sample x
+              function getStripsAt(sampleX) {
+                const vals = [
+                  { idx: 0, y: evalPoly(stdF, sampleX) },
+                  { idx: 1, y: evalPoly(stdG, sampleX) },
+                  { idx: 2, y: evalPoly(stdH, sampleX) },
+                ].sort((u, v) => u.y - v.y);
+                return [
+                  { low: vals[0].idx, high: vals[1].idx }, // strip 0
+                  { low: vals[1].idx, high: vals[2].idx }, // strip 1
+                ];
+              }
+
+              // Store strips for index 0 .. numFinite + 1
+              // Index 0 = (-inf, xs[0]), Index i+1 = (xs[i], xs[i+1]), Index numFinite+1 = (xs[k-1], +inf)
+              const intervalStrips = [];
+              intervalStrips.push(getStripsAt(xs[0] - 0.5));
+              for (let i = 0; i < numFinite; i++) {
+                intervalStrips.push(getStripsAt(0.5 * (xs[i] + xs[i + 1])));
+              }
+              intervalStrips.push(getStripsAt(xs[k - 1] + 0.5));
+
+              // Build adjacency list for nodes (intIdx, stripIdx) -> id = intIdx * 2 + stripIdx
+              const totalNodes = (numFinite + 2) * 2;
+              const adj = Array.from({ length: totalNodes }, () => []);
+
+              for (let bIdx = 0; bIdx < k; bIdx++) {
+                const bx = xs[bIdx];
+                const leftInt = bIdx;
+                const rightInt = bIdx + 1;
+                const sLeft = intervalStrips[leftInt];
+                const sRight = intervalStrips[rightInt];
+
+                for (let sl = 0; sl < 2; sl++) {
+                  const yL1 = evalPoly(stds[sLeft[sl].low], bx);
+                  const yL2 = evalPoly(stds[sLeft[sl].high], bx);
+                  const loL = Math.min(yL1, yL2);
+                  const hiL = Math.max(yL1, yL2);
+                  if (hiL - loL < 1e-5) continue; // pinched closed at boundary
+
+                  for (let sr = 0; sr < 2; sr++) {
+                    const yR1 = evalPoly(stds[sRight[sr].low], bx);
+                    const yR2 = evalPoly(stds[sRight[sr].high], bx);
+                    const loR = Math.min(yR1, yR2);
+                    const hiR = Math.max(yR1, yR2);
+                    if (hiR - loR < 1e-5) continue;
+
+                    // Open intervals overlap?
+                    if (Math.max(loL, loR) < Math.min(hiL, hiR) - 1e-5) {
+                      const u = leftInt * 2 + sl;
+                      const v = rightInt * 2 + sr;
+                      adj[u].push(v);
+                      adj[v].push(u);
+                    }
+                  }
+                }
+              }
+
+              // BFS from all 4 outer infinite strips
+              const visited = new Array(totalNodes).fill(false);
+              const queue = [0, 1, (numFinite + 1) * 2, (numFinite + 1) * 2 + 1];
+              queue.forEach(n => { visited[n] = true; });
+              while (queue.length > 0) {
+                const cur = queue.shift();
+                for (const nxt of adj[cur]) {
+                  if (!visited[nxt]) {
+                    visited[nxt] = true;
+                    queue.push(nxt);
+                  }
+                }
+              }
+
+              // Any unvisited finite strip is a bounded region!
+              for (let i = 0; i < numFinite; i++) {
+                const intIdx = i + 1;
+                const a = xs[i], b = xs[i + 1];
+                for (let s = 0; s < 2; s++) {
+                  const nodeId = intIdx * 2 + s;
+                  if (!visited[nodeId]) {
+                    const strip = intervalStrips[intIdx][s];
+                    const upperStd = stds[strip.high];
+                    const lowerStd = stds[strip.low];
+                    const diff = subStd(upperStd, lowerStd);
+                    const area = Math.abs(evalAntiDeriv(diff, b) - evalAntiDeriv(diff, a));
+                    if (area > 1e-7) {
+                      regions.push({
+                        a, b,
+                        upperStd,
+                        lowerStd,
+                        upperName: names[strip.high],
+                        lowerName: names[strip.low],
+                        area,
+                        colorType: 'bounded',
+                      });
+                      totalArea += area;
+                    }
+                  }
+                }
+              }
+
+              if (regions.length > 0) {
+                valid = true;
+              } else {
+                guidance = '세 그래프로 완전히 둘러싸인 닫힌(유계) 영역을 찾지 못했습니다. 대표 예제를 불러오거나 계수를 조정해 보세요.';
+              }
+            }
+          }
+        }
+
+        state.calc = {
+          stdList,
+          valid,
+          guidance,
+          regions,
+          intersections,
+          totalArea,
+          signedIntegral,
+          leftRoot,
+          rightRoot,
+        };
+      }
+
+      // =========================================================================
+      // 5. CANVAS GRAPH RENDERING (HiDPI)
+      // =========================================================================
+      const canvas = document.getElementById('graphCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const wrapper = document.getElementById('canvasWrapper');
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawGraph();
+      }
+
+      function autoFitView() {
+        if (!state.calc) return;
+        const { stdList, regions, intersections } = state.calc;
+        const keyXs = [0];
+        const keyYs = [0];
+
+        intersections.forEach(pt => {
+          if (Math.abs(pt.x) < 25 && Math.abs(pt.y) < 100) {
+            keyXs.push(pt.x);
+            keyYs.push(pt.y);
+          }
+        });
+        regions.forEach(reg => {
+          keyXs.push(reg.a, reg.b);
+          const mid = 0.5 * (reg.a + reg.b);
+          keyYs.push(evalPoly(reg.upperStd, mid), evalPoly(reg.lowerStd, mid));
+        });
+        if (state.mode === 'interval') {
+          keyXs.push(state.intervalA, state.intervalB);
+        }
+
+        let xLow = Math.min(...keyXs);
+        let xHigh = Math.max(...keyXs);
+        let spanX = Math.max(xHigh - xLow, 4);
+        xLow -= spanX * 0.35;
+        xHigh += spanX * 0.35;
+
+        let yLow = Math.min(...keyYs);
+        let yHigh = Math.max(...keyYs);
+        // Sample active region for smooth Y fit
+        const sampleLow = regions.length > 0 ? Math.min(...regions.map(r => r.a)) : Math.max(xLow, -3);
+        const sampleHigh = regions.length > 0 ? Math.max(...regions.map(r => r.b)) : Math.min(xHigh, 3);
+        for (let i = 0; i <= 60; i++) {
+          const x = sampleLow + (sampleHigh - sampleLow) * (i / 60);
+          stdList.forEach(std => {
+            const y = evalPoly(std, x);
+            if (Number.isFinite(y) && Math.abs(y) < 100) {
+              yLow = Math.min(yLow, y);
+              yHigh = Math.max(yHigh, y);
+            }
+          });
+        }
+        let spanY = Math.max(yHigh - yLow, 4);
+        yLow -= spanY * 0.25;
+        yHigh += spanY * 0.25;
+
+        state.view = { xMin: xLow, xMax: xHigh, yMin: yLow, yMax: yHigh };
+        drawGraph();
+      }
+
+      function getNiceStep(range, targetTicks = 8) {
+        const rough = range / targetTicks;
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+        const frac = rough / pow10;
+        let nice = 1;
+        if (frac <= 1.5) nice = 1;
+        else if (frac <= 3.5) nice = 2;
+        else if (frac <= 7.5) nice = 5;
+        else nice = 10;
+        return nice * pow10;
+      }
+
+      function drawGraph() {
+        if (!state.calc) return;
+        const wrapper = document.getElementById('canvasWrapper');
+        const W = wrapper.clientWidth;
+        const H = wrapper.clientHeight;
+        if (W <= 0 || H <= 0) return;
+
+        const { xMin, xMax, yMin, yMax } = state.view;
+        const { stdList, valid, regions, intersections } = state.calc;
+
+        const toPxX = x => ((x - xMin) / (xMax - xMin)) * W;
+        const toPxY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // 1. Grid
+        const stepX = getNiceStep(xMax - xMin, Math.max(5, Math.floor(W / 70)));
+        const stepY = getNiceStep(yMax - yMin, Math.max(5, Math.floor(H / 60)));
+
+        ctx.strokeStyle = '#F1F5F9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const startGridX = Math.ceil(xMin / stepX) * stepX;
+        for (let x = startGridX; x <= xMax; x += stepX) {
+          const px = Math.round(toPxX(x)) + 0.5;
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, H);
+        }
+        const startGridY = Math.ceil(yMin / stepY) * stepY;
+        for (let y = startGridY; y <= yMax; y += stepY) {
+          const py = Math.round(toPxY(y)) + 0.5;
+          ctx.moveTo(0, py);
+          ctx.lineTo(W, py);
+        }
+        ctx.stroke();
+
+        // 2. Shaded Bounded Regions
+        if (valid && regions.length > 0) {
+          for (const reg of regions) {
+            const steps = 80;
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const x = reg.a + (reg.b - reg.a) * (i / steps);
+              const y = evalPoly(reg.upperStd, x);
+              if (i === 0) ctx.moveTo(toPxX(x), toPxY(y));
+              else ctx.lineTo(toPxX(x), toPxY(y));
+            }
+            for (let i = steps; i >= 0; i--) {
+              const x = reg.a + (reg.b - reg.a) * (i / steps);
+              const y = evalPoly(reg.lowerStd, x);
+              ctx.lineTo(toPxX(x), toPxY(y));
+            }
+            ctx.closePath();
+
+            if (reg.colorType === 'pos') {
+              ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+            } else if (reg.colorType === 'neg') {
+              ctx.fillStyle = 'rgba(225, 29, 72, 0.20)';
+            } else {
+              ctx.fillStyle = 'rgba(79, 70, 229, 0.22)';
+            }
+            ctx.fill();
+          }
+        }
+
+        // 3. Axes
+        const axisX = toPxX(0);
+        const axisY = toPxY(0);
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.5;
+
+        if (axisY >= 0 && axisY <= H) {
+          ctx.beginPath();
+          ctx.moveTo(0, axisY);
+          ctx.lineTo(W, axisY);
+          ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('x', W - 14, axisY - 8);
+        }
+        if (axisX >= 0 && axisX <= W) {
+          ctx.beginPath();
+          ctx.moveTo(axisX, H);
+          ctx.lineTo(axisX, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('y', axisX + 8, 14);
+        }
+
+        // Axis ticks
+        ctx.fillStyle = '#64748B';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const labelYPos = Math.min(Math.max(axisY + 5, 4), H - 16);
+        for (let x = startGridX; x <= xMax; x += stepX) {
+          if (Math.abs(x) < 1e-8) continue;
+          const px = toPxX(x);
+          if (px > 18 && px < W - 18) ctx.fillText(fmtNum(x, 2), px, labelYPos);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const labelXPos = Math.min(Math.max(axisX - 6, 28), W - 6);
+        for (let y = startGridY; y <= yMax; y += stepY) {
+          if (Math.abs(y) < 1e-8) continue;
+          const py = toPxY(y);
+          if (py > 14 && py < H - 14) ctx.fillText(fmtNum(y, 2), labelXPos, py);
+        }
+
+        // 4. Curves (f: blue, g: rose, h: emerald)
+        const curveSamples = Math.max(W, 320);
+        stdList.forEach((std, idx) => {
+          ctx.strokeStyle = FUNC_STYLE[idx].color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= curveSamples; i++) {
+            const px = (i / curveSamples) * W;
+            const x = xMin + (i / curveSamples) * (xMax - xMin);
+            const y = evalPoly(std, x);
+            const py = toPxY(y);
+            if (py >= -H * 2 && py <= H * 3) {
+              if (!started) { ctx.moveTo(px, py); started = true; }
+              else ctx.lineTo(px, py);
+            } else {
+              started = false;
+            }
+          }
+          ctx.stroke();
+        });
+
+        // 5. Mode 3 vertical dashed guides
+        if (state.mode === 'interval' && valid) {
+          [state.intervalA, state.intervalB].forEach(pt => {
+            const px = toPxX(pt);
+            const py = toPxY(evalPoly(stdList[0], pt));
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(px, axisY);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        // 6. Intersection Points
+        intersections.forEach((pt, idx) => {
+          const px = toPxX(pt.x);
+          const py = toPxY(pt.y);
+          if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#0F172A';
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          const label = `(${fmtNum(pt.x, 2)}, ${fmtNum(pt.y, 2)})`;
+          ctx.font = 'bold 11px Inter, "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const textW = ctx.measureText(label).width;
+          const offY = idx % 2 === 0 ? -14 : 16;
+          const bx = Math.min(Math.max(px, textW / 2 + 6), W - textW / 2 - 6);
+          const by = Math.min(Math.max(py + offY, 12), H - 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fillRect(bx - textW / 2 - 3, by - 7, textW + 6, 14);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillText(label, bx, by);
+        });
+      }
+
+      // =========================================================================
+      // 6. UI RENDERING
+      // =========================================================================
+      function renderModeTabs() {
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+          const active = btn.dataset.mode === state.mode;
+          btn.className = active
+            ? 'mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-center bg-navy-800 text-white shadow-sm'
+            : 'mode-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-center bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+          if (btn.dataset.mode === 'three') btn.className += ' col-span-2 sm:col-span-1';
+        });
+        document.getElementById('modeDescBadge').textContent = MODE_INFO[state.mode].desc;
+        document.getElementById('intervalInputContainer').classList.toggle('hidden', state.mode !== 'interval');
+      }
+
+      function renderPresets() {
+        const container = document.getElementById('presetButtons');
+        container.innerHTML = '';
+        PRESETS[state.mode].forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-navy-50 hover:text-navy-800 border border-slate-200 text-xs font-medium text-slate-700 transition';
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => {
+            p.funcs.forEach((f, idx) => {
+              state.funcs[idx] = { deg: f.deg, coeffs: [...f.coeffs] };
+            });
+            if (state.mode === 'interval' && p.a !== undefined) {
+              state.intervalA = p.a;
+              state.intervalB = p.b;
+              document.getElementById('inputA').value = p.a;
+              document.getElementById('inputB').value = p.b;
+            }
+            resetQuizState();
+            renderFunctionCards();
+            updateAll(true);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function getCoeffLabels(deg) {
+        if (deg === 1) return ['a (x)', 'b (상수)'];
+        if (deg === 2) return ['a (x²)', 'b (x)', 'c (상수)'];
+        if (deg === 3) return ['a (x³)', 'b (x²)', 'c (x)', 'd (상수)'];
+        return ['a (x⁴)', 'b (x³)', 'c (x²)', 'd (x)', 'e (상수)'];
+      }
+
+      function renderFunctionCards() {
+        const container = document.getElementById('functionsContainer');
+        const count = MODE_INFO[state.mode].count;
+        container.innerHTML = '';
+
+        for (let fIdx = 0; fIdx < count; fIdx++) {
+          const fObj = state.funcs[fIdx];
+          const style = FUNC_STYLE[fIdx];
+          const labels = getCoeffLabels(fObj.deg);
+          const std = toStd(fObj.coeffs);
+
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-xl border ${style.border} ${style.bg}/40`;
+
+          const inputsHtml = labels.map((lbl, cIdx) => `
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">${lbl}</label>
+              <input type="number" step="0.5" data-fidx="${fIdx}" data-cidx="${cIdx}" value="${fObj.coeffs[cIdx]}"
+                class="fn-coeff-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy-600" />
+            </div>
+          `).join('');
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${style.dot} shrink-0"></span>
+                <span id="formulaPreview_${fIdx}" class="math-formula text-sm font-bold ${style.text} truncate">
+                  ${fmtPoly(std, style.name)}
+                </span>
+              </div>
+              <select data-fidx="${fIdx}" class="fn-deg-select px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-navy-600 shrink-0">
+                <option value="1" ${fObj.deg === 1 ? 'selected' : ''}>1차함수</option>
+                <option value="2" ${fObj.deg === 2 ? 'selected' : ''}>2차함수</option>
+                <option value="3" ${fObj.deg === 3 ? 'selected' : ''}>3차함수</option>
+                <option value="4" ${fObj.deg === 4 ? 'selected' : ''}>4차함수</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              ${inputsHtml}
+            </div>
+          `;
+          container.appendChild(card);
+        }
+
+        // Bind degree change
+        container.querySelectorAll('.fn-deg-select').forEach(sel => {
+          sel.addEventListener('change', (e) => {
+            const fIdx = Number(e.target.dataset.fidx);
+            const newDeg = Number(e.target.value);
+            const oldCoeffs = state.funcs[fIdx].coeffs;
+            const newCoeffs = new Array(newDeg + 1).fill(0);
+            // Preserve lower-order terms from the right
+            for (let i = 0; i < Math.min(oldCoeffs.length, newCoeffs.length); i++) {
+              newCoeffs[newCoeffs.length - 1 - i] = oldCoeffs[oldCoeffs.length - 1 - i];
+            }
+            if (Math.abs(newCoeffs[0]) < 1e-9) newCoeffs[0] = 1;
+            state.funcs[fIdx] = { deg: newDeg, coeffs: newCoeffs };
+            resetQuizState();
+            renderFunctionCards();
+            updateAll(true);
+          });
+        });
+
+        // Bind coefficient input
+        container.querySelectorAll('.fn-coeff-input').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const fIdx = Number(e.target.dataset.fidx);
+            const cIdx = Number(e.target.dataset.cidx);
+            const val = parseFloat(e.target.value);
+            state.funcs[fIdx].coeffs[cIdx] = Number.isFinite(val) ? val : 0;
+            const std = toStd(state.funcs[fIdx].coeffs);
+            const previewEl = document.getElementById(`formulaPreview_${fIdx}`);
+            if (previewEl) previewEl.textContent = fmtPoly(std, FUNC_STYLE[fIdx].name);
+            resetQuizState();
+            updateAll(false);
+          });
+        });
+      }
+
+      function renderAxesSideToggle() {
+        const box = document.getElementById('axesSideToggleContainer');
+        const { leftRoot, rightRoot } = state.calc;
+        if (state.mode === 'axes' && leftRoot !== null && rightRoot !== null) {
+          box.classList.remove('hidden');
+          const btnL = document.getElementById('btnAxesLeft');
+          const btnR = document.getElementById('btnAxesRight');
+          btnL.textContent = `왼쪽 영역 [${fmtNum(leftRoot, 2)}, 0]`;
+          btnR.textContent = `오른쪽 영역 [0, ${fmtNum(rightRoot, 2)}]`;
+          const activeCls = 'py-1.5 px-3 rounded-lg text-xs font-bold border bg-navy-800 text-white border-navy-800 transition';
+          const idleCls = 'py-1.5 px-3 rounded-lg text-xs font-semibold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 transition';
+          btnL.className = state.axesSide === 'left' ? activeCls : idleCls;
+          btnR.className = state.axesSide === 'right' ? activeCls : idleCls;
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+
+      function renderLegendAndSummary() {
+        const count = MODE_INFO[state.mode].count;
+        const legendEl = document.getElementById('graphLegend');
+        let html = '';
+        for (let i = 0; i < count; i++) {
+          const st = FUNC_STYLE[i];
+          html += `
+            <span class="inline-flex items-center gap-1.5 font-semibold ${st.text}">
+              <span class="w-3 h-1 rounded-full ${st.dot} inline-block"></span>
+              <span>${st.name}</span>
+            </span>
+          `;
+        }
+        legendEl.innerHTML = html;
+
+        const pts = state.calc.intersections;
+        const ptStr = pts.length > 0
+          ? pts.slice(0, 6).map(p => `(${fmtNum(p.x, 2)}, ${fmtNum(p.y, 2)})`).join(', ')
+          : '없음';
+        document.getElementById('intersectionsSummary').textContent = `주요 교점: ${ptStr}`;
+      }
+
+      function renderHintAndAnswer() {
+        const { valid, guidance, regions, intersections, totalArea, signedIntegral } = state.calc;
+        const guideBox = document.getElementById('modeGuidance');
+        const quizArea = document.getElementById('quizInputArea');
+        const hintBox = document.getElementById('hintBox');
+        const answerBox = document.getElementById('answerBox');
+
+        if (!valid) {
+          guideBox.innerHTML = `⚠️ ${guidance}`;
+          guideBox.classList.remove('hidden');
+          quizArea.classList.add('opacity-50', 'pointer-events-none');
+          hintBox.classList.add('hidden');
+          answerBox.classList.add('hidden');
+          return;
+        }
+
+        guideBox.classList.add('hidden');
+        quizArea.classList.remove('opacity-50', 'pointer-events-none');
+
+        // Concise Hint Content (3 core items only)
+        if (state.hintOpen) {
+          const xs = [...new Set(regions.flatMap(r => [r.a, r.b]))].sort((a, b) => a - b);
+          const xText = xs.map(x => fmtNum(x, 2)).join(', ');
+
+          const segLines = regions.map((r, i) => `
+            <li class="math-formula">
+              • 구간 [${fmtNum(r.a, 2)}, ${fmtNum(r.b, 2)}]:
+              위 <strong>${r.upperName}</strong>, 아래 <strong>${r.lowerName}</strong>
+              → ∫<sub>${fmtNum(r.a, 2)}</sub><sup>${fmtNum(r.b, 2)}</sup> (${r.upperName} - ${r.lowerName}) dx
+            </li>
+          `).join('');
+
+          hintBox.innerHTML = `
+            <div class="font-bold text-amber-900">💡 핵심 풀이 힌트</div>
+            <div><strong>1. 적분 경계(교점 x좌표):</strong> x = ${xText}</div>
+            <div>
+              <strong>2. 구간별 위·아래 함수 및 정적분 식:</strong>
+              <ul class="mt-1 space-y-1 text-slate-700">${segLines}</ul>
+            </div>
+          `;
+          hintBox.classList.remove('hidden');
+          document.getElementById('btnToggleHintText').textContent = '힌트 숨기기';
+        } else {
+          hintBox.classList.add('hidden');
+          document.getElementById('btnToggleHintText').textContent = '간략한 힌트 보기';
+        }
+
+        // Answer Box
+        if (state.answerRevealed) {
+          const fmt = fmtValBoth(totalArea);
+          document.getElementById('finalAreaFraction').textContent = fmt.primary;
+          document.getElementById('finalAreaDecimal').textContent = fmt.secondary;
+
+          const m3Box = document.getElementById('mode3SignedSummary');
+          if (state.mode === 'interval') {
+            m3Box.classList.remove('hidden');
+            const sFmt = fmtValBoth(signedIntegral);
+            document.getElementById('finalSignedValue').textContent = `${sFmt.primary} ${sFmt.secondary}`.trim();
+          } else {
+            m3Box.classList.add('hidden');
+          }
+          answerBox.classList.remove('hidden');
+        } else {
+          answerBox.classList.add('hidden');
+        }
+      }
+
+      function updateAll(shouldAutoFit = false) {
+        computeAll();
+        renderModeTabs();
+        renderAxesSideToggle();
+        renderLegendAndSummary();
+        renderHintAndAnswer();
+        if (shouldAutoFit) autoFitView();
+        else drawGraph();
+      }
+
+      // =========================================================================
+      // 7. QUIZ GRADING & RANDOM PROBLEM GENERATOR
+      // =========================================================================
+      function resetQuizState() {
+        state.hintOpen = false;
+        state.answerRevealed = false;
+        const fb = document.getElementById('quizFeedback');
+        fb.classList.add('hidden');
+        fb.textContent = '';
+        document.getElementById('studentAnswerInput').value = '';
+      }
+
+      function parseStudentInput(str) {
+        const cleaned = str.trim().replace(/\s+/g, '');
+        if (!cleaned) return NaN;
+        if (cleaned.includes('/')) {
+          const parts = cleaned.split('/');
+          if (parts.length !== 2) return NaN;
+          const n = parseFloat(parts[0]), d = parseFloat(parts[1]);
+          if (!Number.isFinite(n) || !Number.isFinite(d) || Math.abs(d) < 1e-12) return NaN;
+          return n / d;
+        }
+        return parseFloat(cleaned);
+      }
+
+      function checkAnswer() {
+        if (!state.calc || !state.calc.valid) return;
+        const val = parseStudentInput(document.getElementById('studentAnswerInput').value);
+        const fb = document.getElementById('quizFeedback');
+        fb.classList.remove('hidden');
+
+        if (!Number.isFinite(val)) {
+          fb.className = 'p-3.5 rounded-xl text-sm font-medium bg-amber-50 border border-amber-200 text-amber-800';
+          fb.textContent = '숫자나 분수 형태로 입력해 주세요. (예: 9/2 또는 4.5)';
+          return;
+        }
+
+        const expected = state.calc.totalArea;
+        if (Math.abs(val - expected) <= 0.01) {
+          const fmt = fmtValBoth(expected);
+          fb.className = 'p-3.5 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+          fb.innerHTML = `🎉 정답입니다! 정확하게 계산하셨어요. (정답: ${fmt.primary} ${fmt.secondary})`;
+          state.answerRevealed = true;
+          renderHintAndAnswer();
+        } else {
+          fb.className = 'p-3.5 rounded-xl text-sm font-medium bg-red-50 border border-red-200 text-red-800';
+          fb.innerHTML = `아쉽네요, 다시 확인해 보세요! 힌트 버튼을 눌러 교점과 위·아래 함수를 점검해 보세요.`;
+        }
+      }
+
+      function generateRandomProblem() {
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const m = state.mode;
+
+        if (m === 'xaxis') {
+          const deg = pick([2, 2, 3]);
+          if (deg === 2) {
+            const a = pick([-2, -1, 1, 2]);
+            const r1 = pick([-3, -2, -1, 0]);
+            const r2 = r1 + pick([2, 3, 4]);
+            state.funcs[0] = { deg: 2, coeffs: [a, -a * (r1 + r2), a * r1 * r2] };
+          } else {
+            const a = pick([-1, 1]);
+            const r = pick([1, 2]);
+            state.funcs[0] = { deg: 3, coeffs: [a, 0, -a * r * r, 0] };
+          }
+        } else if (m === 'axes') {
+          const a = pick([-3, -2, -1, 1, 2, 3]);
+          const r = pick([-4, -3, -2, 2, 3, 4]);
+          state.funcs[0] = { deg: 1, coeffs: [a, -a * r] };
+        } else if (m === 'interval') {
+          const a = pick([-1, 1]);
+          const c = pick([-2, -1, 0, 1]);
+          state.funcs[0] = { deg: 2, coeffs: [a, 0, c] };
+          state.intervalA = pick([-2, -1, 0]);
+          state.intervalB = state.intervalA + pick([2, 3, 4]);
+          document.getElementById('inputA').value = state.intervalA;
+          document.getElementById('inputB').value = state.intervalB;
+        } else if (m === 'two') {
+          const type = pick([0, 1]);
+          if (type === 0) {
+            // Parabola + line
+            const k = pick([1, 2, 3]);
+            const mSlope = pick([-1, 0, 1, 2]);
+            state.funcs[0] = { deg: 2, coeffs: [1, 0, -k] };
+            state.funcs[1] = { deg: 1, coeffs: [mSlope, pick([0, 1, 2])] };
+          } else {
+            // Two parabolas
+            const k = pick([1, 2, 3, 4]);
+            state.funcs[0] = { deg: 2, coeffs: [1, 0, -k] };
+            state.funcs[1] = { deg: 2, coeffs: [-1, 0, k] };
+          }
+        } else if (m === 'three') {
+          // Pick a clean randomized triangle or parabola + 2 lines
+          const type = pick([0, 1]);
+          if (type === 0) {
+            const h = pick([2, 3, 4]);
+            const s = pick([1, 2]);
+            state.funcs[0] = { deg: 1, coeffs: [s, h] };
+            state.funcs[1] = { deg: 1, coeffs: [-s, h] };
+            state.funcs[2] = { deg: 1, coeffs: [0, 0] };
+          } else {
+            const k = pick([2, 3, 4]);
+            state.funcs[0] = { deg: 2, coeffs: [-1, 0, k] };
+            state.funcs[1] = { deg: 1, coeffs: [0, 0] };
+            state.funcs[2] = { deg: 1, coeffs: [1, 1] };
+          }
+        }
+
+        resetQuizState();
+        renderFunctionCards();
+        updateAll(true);
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS
+      // =========================================================================
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newMode = btn.dataset.mode;
+          if (newMode === state.mode) return;
+          state.mode = newMode;
+          // Load first preset of the selected mode
+          const first = PRESETS[newMode][0];
+          first.funcs.forEach((f, idx) => {
+            state.funcs[idx] = { deg: f.deg, coeffs: [...f.coeffs] };
+          });
+          if (newMode === 'interval' && first.a !== undefined) {
+            state.intervalA = first.a;
+            state.intervalB = first.b;
+            document.getElementById('inputA').value = first.a;
+            document.getElementById('inputB').value = first.b;
+          }
+          resetQuizState();
+          renderPresets();
+          renderFunctionCards();
+          updateAll(true);
+        });
+      });
+
+      document.getElementById('btnAxesLeft').addEventListener('click', () => {
+        state.axesSide = 'left';
+        resetQuizState();
+        updateAll(false);
+      });
+      document.getElementById('btnAxesRight').addEventListener('click', () => {
+        state.axesSide = 'right';
+        resetQuizState();
+        updateAll(false);
+      });
+
+      document.getElementById('inputA').addEventListener('input', (e) => {
+        state.intervalA = parseFloat(e.target.value);
+        resetQuizState();
+        updateAll(false);
+      });
+      document.getElementById('inputB').addEventListener('input', (e) => {
+        state.intervalB = parseFloat(e.target.value);
+        resetQuizState();
+        updateAll(false);
+      });
+
+      document.getElementById('btnCheckAnswer').addEventListener('click', checkAnswer);
+      document.getElementById('studentAnswerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkAnswer();
+      });
+
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        state.hintOpen = !state.hintOpen;
+        renderHintAndAnswer();
+      });
+
+      document.getElementById('btnRevealAnswer').addEventListener('click', () => {
+        state.answerRevealed = true;
+        renderHintAndAnswer();
+      });
+
+      document.getElementById('btnRandomProblem').addEventListener('click', generateRandomProblem);
+
+      // Zoom & Pan
+      function zoomView(factor) {
+        const { xMin, xMax, yMin, yMax } = state.view;
+        const cx = 0.5 * (xMin + xMax), cy = 0.5 * (yMin + yMax);
+        const hw = 0.5 * (xMax - xMin) * factor, hh = 0.5 * (yMax - yMin) * factor;
+        state.view = { xMin: cx - hw, xMax: cx + hw, yMin: cy - hh, yMax: cy + hh };
+        drawGraph();
+      }
+      document.getElementById('btnZoomIn').addEventListener('click', () => zoomView(0.75));
+      document.getElementById('btnZoomOut').addEventListener('click', () => zoomView(1.33));
+      document.getElementById('btnResetView').addEventListener('click', autoFitView);
+
+      function startPan(x, y) {
+        state.dragging = true;
+        state.dragStart = { x, y, view: { ...state.view } };
+      }
+      function movePan(x, y) {
+        if (!state.dragging) return;
+        const wrapper = document.getElementById('canvasWrapper');
+        const W = wrapper.clientWidth, H = wrapper.clientHeight;
+        const v = state.dragStart.view;
+        const dxMath = ((x - state.dragStart.x) / W) * (v.xMax - v.xMin);
+        const dyMath = ((y - state.dragStart.y) / H) * (v.yMax - v.yMin);
+        state.view = {
+          xMin: v.xMin - dxMath, xMax: v.xMax - dxMath,
+          yMin: v.yMin + dyMath, yMax: v.yMax + dyMath,
+        };
+        drawGraph();
+      }
+      function endPan() { state.dragging = false; }
+
+      canvas.addEventListener('mousedown', e => startPan(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => movePan(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endPan);
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (state.dragging && e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchend', endPan);
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoomView(e.deltaY > 0 ? 1.15 : 0.87);
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // =========================================================================
+      // 9. INITIALIZE
+      // =========================================================================
+      renderPresets();
+      renderFunctionCards();
+      updateAll(true);
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
